@@ -9,7 +9,7 @@ class Player:
         self.block_size = block_size
         self.max_energy = 1500
         self.energy = self.max_energy
-        self.normal_speed = 10
+        self.normal_speed = 3
         self.doubled_speed = self.normal_speed * 2
         self.speed = self.normal_speed
         self.angle = 0
@@ -110,7 +110,7 @@ class Player:
 
         if self.is_moving and key[pygame.K_LSHIFT] and self.energy >= 5:
             self.speed = self.doubled_speed
-            # self.decrease_energy()
+            self.decrease_energy()
             self.is_moving = False
 
         elif not key[pygame.K_LSHIFT] or self.energy >= 5:

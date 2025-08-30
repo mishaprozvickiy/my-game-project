@@ -1,7 +1,7 @@
 import pygame
 import json
 import networkx
-from random import randint, choices
+from random import randint
 from player import Player
 from hunter import Hunter
 from math_functions import *
@@ -29,6 +29,7 @@ class Game:
         self.block_quantity = self.width // self.size + 2, self.height // self.size + 2
         self.half_block_quantity = self.block_quantity[0] // 2, self.block_quantity[1] // 2
         self.random_index = randint(1, 1)
+        # TODO: class Map
         self.map, self.str_map, self.map_blocks_resolution, self.field_graph = self.get_map()
         self.visible_blocks = set()
         self.keys = self.get_keys()
@@ -121,10 +122,6 @@ class Game:
             if bias_ray_position not in self.visible_blocks:
                 self.visible_blocks.add(bias_ray_position)
 
-            # ray_vector = ray_position[0] - self.player.get_x(), ray_position[1] - self.player.get_y()
-            # screen_ray_position = self.center[0] + ray_vector[0], self.center[1] + ray_vector[1]
-            # pygame.draw.line(self.sc, self.green, self.center, screen_ray_position)
-
     def get_map(self):
         list_map = [[], [], []]
         str_map = []
@@ -164,7 +161,6 @@ class Game:
 
                         field_graph.add_edge(position, neighbour, weight=weight)
 
-        # print(field_graph.edges())
         return set_map, tuple(str_map), (number_of_width_blocks, number_of_height_blocks), field_graph
 
     def get_keys(self):
@@ -186,7 +182,7 @@ class Game:
             self.player.movement(self.key)
             self.player.change_angle(self.mouse.get_pos(), self.center)
             self.draw()
-            # self.hunter.ray_cast(self.player.get_position())
+            self.hunter.ray_cast(self.player.get_position())
             self.hunter.hunt()
             self.hunter.walk()
             self.ray_casting()
@@ -225,8 +221,7 @@ class Game:
         self.sc.blit(pygame.transform.rotate(self.assets[4], self.player.get_angle()), position)
 
     def draw_hunter(self):
-        # if self.hunter.get_edge_position() in self.visible_blocks:
-        if True:
+        if self.hunter.get_edge_position() in self.visible_blocks:
             hunter_position_x = self.center[0] + self.hunter.get_x() - self.player.get_x() - self.half_block_size
             hunter_position_y = self.center[1] + self.hunter.get_y() - self.player.get_y() - self.half_block_size
             angle = self.hunter.get_angle()

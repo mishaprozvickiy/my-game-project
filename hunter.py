@@ -1,7 +1,6 @@
 import time
-
 from math_functions import *
-from random import randint, choices, choice
+from random import choice
 from timer import Timer
 import networkx
 
@@ -30,7 +29,6 @@ class Hunter:
         self.target_position = None
         self.lengths = None
         self.target_positions = None
-        self.probabilities = None
         self.shortcut_path = None
         self.timer = Timer()
 
@@ -66,6 +64,7 @@ class Hunter:
         self.position = self.x, self.y = self.x + dx, self.y + dy
 
     def ray_cast(self, player_position):
+        # TODO: пофиксить баг с срезанием углов
         self.start_hunt_flag = False
         angle = get_angle(player_position[0] - self.x, self.y - player_position[1])
         side_angle = angle + 90
@@ -123,130 +122,18 @@ class Hunter:
         self.speed = self.hunt_speed
 
     def shortcut(self):
+        # TODO: пофиксить баг с срезанием углов (движение по диагонали рядом с стеной)
         start = time.monotonic()
+
         if self.hunt_flag or self.walk_flag:
             return
 
         edge_position = self.get_edge_position()
-
-        # print(self.map1, "!!!")
         target_position = choice(list(self.map1))
-        # print("!!!")
-        # print(len(self.field_graph.edges()))
-        self.shortcut_path = networkx.shortest_path(self.field_graph, source=target_position, target=edge_position, weight="weight")
-        # print(self.shortcut_path)
+        self.shortcut_path = networkx.shortest_path(self.field_graph, source=target_position,
+                                                    target=edge_position, weight="weight")
         self.walk_flag = True
         print(time.monotonic() - start)
-        return
-
-        current_blocks = [edge_position]
-        past_blocks = {edge_position}
-        self.target_positions = []
-        self.lengths = [[edge_position], [1]]
-
-        for _ in range(self.depth):
-            new_blocks = []
-
-            for block_position in current_blocks:
-                new_blocks.extend(self.new_current_dots(block_position, past_blocks))
-
-            current_blocks = new_blocks
-
-        self.target_positions += current_blocks
-
-        if edge_position in self.target_positions:
-            self.target_positions.remove(edge_position)
-
-        self.get_probabilities()
-        block = self.get_random_block()
-        self.shortcut_path = [block]
-
-        while True:
-            blocks = [(block[0] + self.block_size, block[1]),
-                      (block[0], block[1] + self.block_size),
-                      (block[0] - self.block_size, block[1]),
-                      (block[0], block[1] - self.block_size),
-                      (block[0] + self.block_size, block[1] + self.block_size),
-                      (block[0] - self.block_size, block[1] + self.block_size),
-                      (block[0] - self.block_size, block[1] - self.block_size),
-                      (block[0] + self.block_size, block[1] - self.block_size)]
-
-            minimal = math.inf
-            minimal_index = 0
-
-            for index, block_position in enumerate(blocks):
-                try:
-                    length_index = self.lengths[0].index(block_position)
-                    length = self.lengths[1][length_index]
-
-                    if length < minimal:
-                        block = block_position
-                        minimal_index = index
-                        minimal = length
-
-                except ValueError:
-                    pass
-
-            if minimal_index > 3:
-                first_nearest_index = minimal_index - 4
-                second_nearest_index = (first_nearest_index + 1) % 4
-
-                try:
-                    self.map[0].index(blocks[first_nearest_index])
-                    self.shortcut_path.append(blocks[second_nearest_index])
-
-                except ValueError:
-                    pass
-
-                try:
-                    self.map[0].index(blocks[second_nearest_index])
-                    self.shortcut_path.append(blocks[first_nearest_index])
-
-                except ValueError:
-                    pass
-
-                if edge_position in blocks:
-                    break
-
-            self.shortcut_path.append(block)
-
-            if block == edge_position:
-                break
-
-        self.walk_flag = True
-
-    def new_current_dots(self, block, past_blocks):
-        blocks = [(block[0] - self.block_size, block[1]),
-                  (block[0] + self.block_size, block[1]),
-                  (block[0], block[1] - self.block_size),
-                  (block[0], block[1] + self.block_size),
-                  (block[0] + self.block_size, block[1] + self.block_size),
-                  (block[0] - self.block_size, block[1] + self.block_size),
-                  (block[0] + self.block_size, block[1] - self.block_size),
-                  (block[0] - self.block_size, block[1] - self.block_size)]
-
-        new_blocks = []
-        number_of_passes = 0
-
-        for i, position in enumerate(blocks):
-            if position in self.map[2]:
-                if position not in past_blocks:
-                    past_blocks.add(position)
-
-            else:
-                if position not in past_blocks:
-                    new_blocks.append(position)
-                    past_blocks.add(position)
-                    self.lengths[0].append(position)
-                    self.lengths[1].append(self.lengths[1][self.lengths[0].index(block)] + 1)
-
-                if i < 4:
-                    number_of_passes += 1
-
-        if number_of_passes == 1 and block != self.position:
-            self.target_positions.append(block)
-
-        return new_blocks
 
     def get_edge_position(self, position = None):
         if position:
@@ -255,17 +142,6 @@ class Hunter:
 
         return self.position[0] // self.block_size * self.block_size, \
             self.position[1] // self.block_size * self.block_size
-
-    def get_probabilities(self):
-        self.probabilities = []
-
-        for position in self.target_positions:
-            length_index = self.lengths[0].index(position)
-            probability = self.lengths[1][length_index]
-            self.probabilities.append(probability)
-
-    def get_random_block(self):
-        return choices(self.target_positions, self.probabilities)[0]
 
     def get_position(self):
         return self.position
