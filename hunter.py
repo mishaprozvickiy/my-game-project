@@ -1,11 +1,16 @@
+import time
+
 from math_functions import *
-from random import randint, choices
+from random import randint, choices, choice
 from timer import Timer
+import networkx
 
 
 class Hunter:
-    def __init__(self, set_map, block_size):
-        self.position = self.x, self.y = 4200, 4200  # 4200, 4200
+    def __init__(self, field_graph, set_map, block_size):
+        self.position = self.x, self.y = 2940, 3360  # 4200, 4200
+        self.field_graph = field_graph
+        self.map1 = set_map[1]
         self.map = list(set_map[0]), set_map[2], set_map[0]
         self.all_map = list(set_map[0]) + list(set_map[1])
         self.block_size = block_size
@@ -118,10 +123,22 @@ class Hunter:
         self.speed = self.hunt_speed
 
     def shortcut(self):
+        start = time.monotonic()
         if self.hunt_flag or self.walk_flag:
             return
 
         edge_position = self.get_edge_position()
+
+        # print(self.map1, "!!!")
+        target_position = choice(list(self.map1))
+        # print("!!!")
+        # print(len(self.field_graph.edges()))
+        self.shortcut_path = networkx.shortest_path(self.field_graph, source=target_position, target=edge_position, weight="weight")
+        # print(self.shortcut_path)
+        self.walk_flag = True
+        print(time.monotonic() - start)
+        return
+
         current_blocks = [edge_position]
         past_blocks = {edge_position}
         self.target_positions = []

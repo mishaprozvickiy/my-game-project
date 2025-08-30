@@ -1,5 +1,6 @@
 import pygame
 import json
+import networkx
 from random import randint, choices
 from player import Player
 from hunter import Hunter
@@ -28,7 +29,7 @@ class Game:
         self.block_quantity = self.width // self.size + 2, self.height // self.size + 2
         self.half_block_quantity = self.block_quantity[0] // 2, self.block_quantity[1] // 2
         self.random_index = randint(1, 1)
-        self.map, self.str_map, self.map_blocks_resolution = self.get_map()
+        self.map, self.str_map, self.map_blocks_resolution, self.field_graph = self.get_map()
         self.visible_blocks = set()
         self.keys = self.get_keys()
         self.key = None
@@ -46,7 +47,7 @@ class Game:
         self.sc = pygame.display.set_mode(self.display)
         self.clock = pygame.time.Clock()
         self.player = Player(self.map[0], self.size)
-        self.hunter = Hunter(self.map, self.size)
+        self.hunter = Hunter(self.field_graph, self.map, self.size)
         pygame.mixer.music.load(self.sounds[0])
         pygame.mixer.music.queue(self.sounds[1])
         pygame.mixer.music.play()
@@ -127,6 +128,7 @@ class Game:
     def get_map(self):
         list_map = [[], [], []]
         str_map = []
+        field_graph = networkx.Graph()
 
         with open(f"maps/map{self.random_index}.txt", "r") as file:
             for j, line in enumerate(file.readlines()):
@@ -144,7 +146,26 @@ class Game:
         number_of_width_blocks = len(str_map[0])
         number_of_height_blocks = len(str_map)
         set_map = set(list_map[0]), set(list_map[1]), list_map[2]
-        return set_map, tuple(str_map), (number_of_width_blocks, number_of_height_blocks)
+
+        for position in set_map[1]:
+            for k in range(-1, 2):
+                for l in range(-1, 2):
+                    if not k and not l:
+                        continue
+
+                    neighbour = position[0] + k * self.size, position[1] + l * self.size
+
+                    if neighbour in set_map[1]:
+                        if (k + l) % 2:
+                            weight = 1
+
+                        else:
+                            weight = 1.1
+
+                        field_graph.add_edge(position, neighbour, weight=weight)
+
+        # print(field_graph.edges())
+        return set_map, tuple(str_map), (number_of_width_blocks, number_of_height_blocks), field_graph
 
     def get_keys(self):
         with open(f"keys/keys{self.random_index}.json", "r") as file:
@@ -165,7 +186,7 @@ class Game:
             self.player.movement(self.key)
             self.player.change_angle(self.mouse.get_pos(), self.center)
             self.draw()
-            self.hunter.ray_cast(self.player.get_position())
+            # self.hunter.ray_cast(self.player.get_position())
             self.hunter.hunt()
             self.hunter.walk()
             self.ray_casting()
@@ -204,8 +225,8 @@ class Game:
         self.sc.blit(pygame.transform.rotate(self.assets[4], self.player.get_angle()), position)
 
     def draw_hunter(self):
-        if self.hunter.get_edge_position() in self.visible_blocks:
-        # if True:
+        # if self.hunter.get_edge_position() in self.visible_blocks:
+        if True:
             hunter_position_x = self.center[0] + self.hunter.get_x() - self.player.get_x() - self.half_block_size
             hunter_position_y = self.center[1] + self.hunter.get_y() - self.player.get_y() - self.half_block_size
             angle = self.hunter.get_angle()
