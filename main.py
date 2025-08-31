@@ -1,10 +1,10 @@
 import pygame
 import json
-import networkx
+from math_functions import *
 from random import randint
 from player import Player
 from hunter import Hunter
-from math_functions import *
+from map import Map
 
 
 class Game:
@@ -29,8 +29,7 @@ class Game:
         self.block_quantity = self.width // self.size + 2, self.height // self.size + 2
         self.half_block_quantity = self.block_quantity[0] // 2, self.block_quantity[1] // 2
         self.random_index = randint(1, 1)
-        # TODO: class Map
-        self.map, self.str_map, self.map_blocks_resolution, self.field_graph = self.get_map()
+        self.map = Map(f"maps/map{self.random_index}.txt")
         self.visible_blocks = set()
         self.keys = self.get_keys()
         self.key = None
@@ -47,8 +46,8 @@ class Game:
         self.white = 255, 255, 255
         self.sc = pygame.display.set_mode(self.display)
         self.clock = pygame.time.Clock()
-        self.player = Player(self.map[0], self.size)
-        self.hunter = Hunter(self.field_graph, self.map, self.size)
+        self.player = Player(self.map.walls, self.size)
+        self.hunter = Hunter(self.map, self.size)
         pygame.mixer.music.load(self.sounds[0])
         pygame.mixer.music.queue(self.sounds[1])
         pygame.mixer.music.play()
@@ -75,7 +74,7 @@ class Game:
             ray_angle = first_angle + ray_index * self.delta_angle
             ray_position = list(self.player.get_position())
 
-            while (bias_ray_position := self.get_edge_position(ray_position)) not in self.map[0]:
+            while (bias_ray_position := self.get_edge_position(ray_position)) not in self.map.walls:
                 if bias_ray_position not in self.visible_blocks:
                     self.visible_blocks.add(bias_ray_position)
 
@@ -121,47 +120,6 @@ class Game:
 
             if bias_ray_position not in self.visible_blocks:
                 self.visible_blocks.add(bias_ray_position)
-
-    def get_map(self):
-        list_map = [[], [], []]
-        str_map = []
-        field_graph = networkx.Graph()
-
-        with open(f"maps/map{self.random_index}.txt", "r") as file:
-            for j, line in enumerate(file.readlines()):
-                if line[-1] == "\n":
-                    line = line[:-1]
-
-                str_map.append(line)
-
-                for i, elem in enumerate(line):
-                    index = elem in self.floors
-                    position = i * self.size, j * self.size
-                    list_map[index].append(position)
-                    list_map[2].append([position, 1])
-
-        number_of_width_blocks = len(str_map[0])
-        number_of_height_blocks = len(str_map)
-        set_map = set(list_map[0]), set(list_map[1]), list_map[2]
-
-        for position in set_map[1]:
-            for k in range(-1, 2):
-                for l in range(-1, 2):
-                    if not k and not l:
-                        continue
-
-                    neighbour = position[0] + k * self.size, position[1] + l * self.size
-
-                    if neighbour in set_map[1]:
-                        if (k + l) % 2:
-                            weight = 1
-
-                        else:
-                            weight = 1.1
-
-                        field_graph.add_edge(position, neighbour, weight=weight)
-
-        return set_map, tuple(str_map), (number_of_width_blocks, number_of_height_blocks), field_graph
 
     def get_keys(self):
         with open(f"keys/keys{self.random_index}.json", "r") as file:
@@ -256,10 +214,10 @@ class Game:
         player_bias = self.player.get_x() % self.size, self.player.get_y() % self.size
         first_limited_width_index = first_width_index * (not first_width_index < 0)
         first_limited_height_index = first_height_index * (not first_height_index < 0)
-        width_index = last_width_index + 1 > self.map_blocks_resolution[0]
-        height_index = last_height_index + 1 > self.map_blocks_resolution[1]
-        last_limited_width_index = (last_width_index + 1, self.map_blocks_resolution[0])[width_index]
-        last_limited_height_index = (last_height_index + 1, self.map_blocks_resolution[1])[height_index]
+        width_index = last_width_index + 1 > self.map.width
+        height_index = last_height_index + 1 > self.map.height
+        last_limited_width_index = (last_width_index + 1, self.map.width)[width_index]
+        last_limited_height_index = (last_height_index + 1, self.map.height)[height_index]
 
         for j in range(first_limited_height_index, last_limited_height_index):
             for i in range(first_limited_width_index, last_limited_width_index):
@@ -269,16 +227,16 @@ class Game:
                 height_position = j * self.size - first_height_index * self.size - player_bias[1] - height_bias
                 block_position = i * self.size, j * self.size
 
-                if block_position in self.map[0] and block_position in self.visible_blocks:
+                if block_position in self.map.walls and block_position in self.visible_blocks:
                     self.sc.blit(self.assets[1], (width_position, height_position))
 
-                elif block_position in self.map[0] and block_position not in self.visible_blocks:
+                elif block_position in self.map.walls and block_position not in self.visible_blocks:
                     self.sc.blit(self.assets[3], (width_position, height_position))
 
-                elif block_position in self.map[1] and block_position in self.visible_blocks:
+                elif block_position in self.map.floors and block_position in self.visible_blocks:
                     self.sc.blit(self.assets[0], (width_position, height_position))
 
-                elif block_position in self.map[1] and block_position not in self.visible_blocks:
+                elif block_position in self.map.floors and block_position not in self.visible_blocks:
                     self.sc.blit(self.assets[2], (width_position, height_position))
 
         self.draw_keys()

@@ -1,4 +1,3 @@
-import time
 from math_functions import *
 from random import choice
 from timer import Timer
@@ -6,12 +5,9 @@ import networkx
 
 
 class Hunter:
-    def __init__(self, field_graph, set_map, block_size):
+    def __init__(self, set_map, block_size):
         self.position = self.x, self.y = 2940, 3360  # 4200, 4200
-        self.field_graph = field_graph
-        self.map1 = set_map[1]
-        self.map = list(set_map[0]), set_map[2], set_map[0]
-        self.all_map = list(set_map[0]) + list(set_map[1])
+        self.map = set_map
         self.block_size = block_size
         self.half_block_size = block_size // 2
         self.normal_speed = 3
@@ -77,7 +73,7 @@ class Hunter:
                 edge_position = self.get_edge_position(ray_position)
                 length_to_ray = get_length(self.x - ray_position[0], self.y - ray_position[1])
 
-                if edge_position in self.map[2] or length_to_ray >= self.max_distance:
+                if edge_position in self.map.walls or length_to_ray >= self.max_distance:
                     return
 
                 if length_to_player <= length_to_ray or edge_position == self.get_edge_position(player_position):
@@ -121,19 +117,35 @@ class Hunter:
         self.target_position = player_position
         self.speed = self.hunt_speed
 
-    def shortcut(self):
-        # TODO: пофиксить баг с срезанием углов (движение по диагонали рядом с стеной)
-        start = time.monotonic()
+    def fix_shortcut(self):
+        path = self.shortcut_path.copy()
+        index = 1
 
+        for i in range(len(path) - 1):
+            j = i + 1
+            block1 = path[i][0], path[j][1]
+            block2 = path[j][0], path[i][1]
+
+            if block1 in self.map.walls:
+                self.shortcut_path.insert(index, block2)
+                index += 1
+
+            elif block2 in self.map.walls:
+                self.shortcut_path.insert(index, block1)
+                index += 1
+
+            index += 1
+
+    def shortcut(self):
         if self.hunt_flag or self.walk_flag:
             return
 
         edge_position = self.get_edge_position()
-        target_position = choice(list(self.map1))
-        self.shortcut_path = networkx.shortest_path(self.field_graph, source=target_position,
+        target_position = choice(list(self.map.floors))
+        self.shortcut_path = networkx.shortest_path(self.map.field_graph, source=target_position,
                                                     target=edge_position, weight="weight")
+        self.fix_shortcut()
         self.walk_flag = True
-        print(time.monotonic() - start)
 
     def get_edge_position(self, position = None):
         if position:
