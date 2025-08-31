@@ -2,8 +2,8 @@ import networkx
 
 
 class Map:
-    def __init__(self, map_file):
-        self.size = 70
+    def __init__(self, map_file, block_size):
+        self.block_size = block_size
         self.str_walls = "WS"
         self.str_floors = ".,-"
         self.width, self.height, self.walls, self.floors, self.field_graph = self.get_map(map_file)
@@ -20,7 +20,7 @@ class Map:
                 line.replace("\n", "")
 
                 for i, elem in enumerate(line):
-                    position = i * self.size, j * self.size
+                    position = i * self.block_size, j * self.block_size
 
                     if elem in self.str_walls:
                         walls.add(position)
@@ -36,7 +36,7 @@ class Map:
                     if not k and not l:
                         continue
 
-                    neighbour = position[0] + k * self.size, position[1] + l * self.size
+                    neighbour = position[0] + k * self.block_size, position[1] + l * self.block_size
 
                     if neighbour in floors:
                         if (k + l) % 2:

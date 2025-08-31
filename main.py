@@ -29,7 +29,7 @@ class Game:
         self.block_quantity = self.width // self.size + 2, self.height // self.size + 2
         self.half_block_quantity = self.block_quantity[0] // 2, self.block_quantity[1] // 2
         self.random_index = randint(1, 1)
-        self.map = Map(f"maps/map{self.random_index}.txt")
+        self.map = Map(f"maps/map{self.random_index}.txt", self.size)
         self.visible_blocks = set()
         self.keys = self.get_keys()
         self.key = None
