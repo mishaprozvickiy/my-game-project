@@ -18,17 +18,17 @@ class Editor:
         self.is_clamped = False
         self.keys = None
         self.mouse = pygame.mouse
-        self.path = "maps/map1.txt"
-        self.save_path = "maps/last_save_map1.txt"
+        self.prefix = "maps/"
+        self.path = f"{self.prefix}map1.txt"
+        self.save_path = f"{self.prefix}created_map1.txt"
         self.keys_path = "keys/keys1.json"
-        self.save(self.save_path)
         self.sc = pygame.display.set_mode(self.display)
         self.clock = pygame.time.Clock()
         self.map = Map(self.path, self.size)
         self.get_keys()
 
     def exit(self):
-        self.save(self.path)
+        self.save()
         pygame.quit()
         exit()
 
@@ -36,8 +36,8 @@ class Editor:
         with open("keys/keys1.json", "r") as file:
             self.keys = json.load(file)
 
-    def save(self, path):
-        with open(path, "w") as file:
+    def save(self):
+        with open(self.save_path, "w") as file:
             for j in range(self.map.height):
                 line = ""
 
