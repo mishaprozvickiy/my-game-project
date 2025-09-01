@@ -11,8 +11,7 @@ class Game:
     def __init__(self):
         self.display = self.width, self.height = 1920, 1080
         self.center = self.width // 2, self.height // 2
-        self.walls = "WS"
-        self.floors = ".,-"
+        # TODO: getting asset names with code; do player and hunter spawns; add empty block that not floor and not wall
         self.asset_names = "assets/floor.jpg", "assets/wall.jpg", "assets/dark_floor.jpg", \
                            "assets/dark_wall.jpg", "assets/player.png", "assets/hunter.png", "assets/key.png", \
                            "assets/energy_bar.png"

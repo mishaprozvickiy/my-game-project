@@ -17,7 +17,7 @@ class Map:
         with open(map_file, "r") as file:
             for j, line in enumerate(file.readlines()):
                 height += 1
-                line.replace("\n", "")
+                line = line.replace("\n", "")
 
                 for i, elem in enumerate(line):
                     position = i * self.block_size, j * self.block_size
