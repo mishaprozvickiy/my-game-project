@@ -5,9 +5,9 @@ import networkx
 
 
 class Hunter:
-    def __init__(self, set_map, block_size):
-        self.position = self.x, self.y = 2940, 3360  # 4200, 4200
-        self.map = set_map
+    def __init__(self, class_map, block_size):
+        self.position = self.x, self.y = class_map.hunter_position  # 4200, 4200
+        self.map = class_map
         self.block_size = block_size
         self.half_block_size = block_size // 2
         self.normal_speed = 3

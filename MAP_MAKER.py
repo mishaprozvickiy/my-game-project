@@ -21,8 +21,8 @@ class Editor:
         self.is_clamped = False
         self.keys = None
         self.mouse = pygame.mouse
-        self.map_number = 2
-        self.new_map_resolution = 80, 80
+        self.map_number = 3
+        self.new_map_resolution = 100, 80
         self.path = f"maps/created_map{self.map_number}.txt"
         self.keys_path = f"keys/keys{self.map_number}.json"
         self.sc = pygame.display.set_mode(self.display)

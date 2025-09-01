@@ -11,7 +11,7 @@ class Game:
     def __init__(self):
         self.display = self.width, self.height = 1920, 1080
         self.center = self.width // 2, self.height // 2
-        # TODO: getting asset names with code; do player and hunter spawns; add empty block that not floor and not wall
+        # TODO: getting asset names with code
         self.asset_names = "assets/floor.jpg", "assets/wall.jpg", "assets/dark_floor.jpg", \
                            "assets/dark_wall.jpg", "assets/player.png", "assets/hunter.png", "assets/key.png", \
                            "assets/energy_bar.png"
@@ -27,7 +27,7 @@ class Game:
         self.half_block_size = self.size // 2
         self.block_quantity = self.width // self.size + 2, self.height // self.size + 2
         self.half_block_quantity = self.block_quantity[0] // 2, self.block_quantity[1] // 2
-        self.random_index = randint(1, 1)
+        self.random_index = randint(1, 3)
         self.map = Map(f"maps/map{self.random_index}.txt", self.size)
         self.visible_blocks = set()
         self.keys = self.get_keys()
@@ -45,7 +45,7 @@ class Game:
         self.white = 255, 255, 255
         self.sc = pygame.display.set_mode(self.display)
         self.clock = pygame.time.Clock()
-        self.player = Player(self.map.walls, self.size)
+        self.player = Player(self.map.walls, self.size, self.map.player_position)
         self.hunter = Hunter(self.map, self.size)
         pygame.mixer.music.load(self.sounds[0])
         pygame.mixer.music.queue(self.sounds[1])
@@ -121,7 +121,7 @@ class Game:
                 self.visible_blocks.add(bias_ray_position)
 
     def get_keys(self):
-        with open(f"keys/keys{self.random_index}.json", "r") as file:
+        with open(f"keys/keys1.json", "r") as file:
             groups = json.load(file)
 
         keys = []

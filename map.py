@@ -4,8 +4,8 @@ import networkx
 class Map:
     def __init__(self, map_file, block_size):
         self.block_size = block_size
-        self.str_walls = "WS"
-        self.str_floors = ".,-"
+        self.player_position = None
+        self.hunter_position = None
         self.width, self.height, self.walls, self.floors, self.field_graph = self.get_map(map_file)
 
     def get_map(self, map_file):
@@ -22,11 +22,19 @@ class Map:
                 for i, elem in enumerate(line):
                     position = i * self.block_size, j * self.block_size
 
-                    if elem in self.str_walls:
+                    if elem == "W":
                         walls.add(position)
 
-                    else:
+                    elif elem == ".":
                         floors.add(position)
+
+                    elif elem == "P":
+                        floors.add(position)
+                        self.player_position = position[0] + self.block_size // 2, position[1] + self.block_size // 2
+
+                    elif elem == "H":
+                        floors.add(position)
+                        self.hunter_position = position[0] + self.block_size // 2, position[1] + self.block_size // 2
 
         width = len(line)
 

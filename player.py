@@ -3,8 +3,8 @@ from math_functions import *
 
 
 class Player:
-    def __init__(self, walls, block_size):
-        self.position = self.x, self.y = 175, 175
+    def __init__(self, walls, block_size, position):
+        self.position = self.x, self.y = position
         self.walls = walls
         self.block_size = block_size
         self.max_energy = 1500
