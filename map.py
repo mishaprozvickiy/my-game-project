@@ -6,6 +6,8 @@ class Map:
         self.block_size = block_size
         self.player_position = None
         self.hunter_position = None
+        self.player_edge_position = None
+        self.hunter_edge_position = None
         self.width, self.height, self.walls, self.floors, self.field_graph = self.get_map(map_file)
 
     def get_map(self, map_file):
@@ -31,10 +33,12 @@ class Map:
                     elif elem == "P":
                         floors.add(position)
                         self.player_position = position[0] + self.block_size // 2, position[1] + self.block_size // 2
+                        self.player_edge_position = position
 
                     elif elem == "H":
                         floors.add(position)
                         self.hunter_position = position[0] + self.block_size // 2, position[1] + self.block_size // 2
+                        self.hunter_edge_position = position
 
         width = len(line)
 
