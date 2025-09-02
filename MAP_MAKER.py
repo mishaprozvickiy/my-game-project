@@ -21,12 +21,13 @@ class Editor:
         self.keys = None
         self.new_keys = []
         self.action_choose_position = 1800, 20
-        self.action_index = 0  # wall floor empty
+        self.action_index = 0  # wall floor empty coin
         self.is_clamped = False
+        self.is_pressed = False
         self.mouse = pygame.mouse
-        self.map_number = 2
+        self.map_number = 3
         self.new_map_resolution = 100, 80
-        self.path = f"maps/created_map{self.map_number}.txt"
+        self.path = f"maps reserve/created_map{self.map_number}.txt"
         self.keys_path = "keys/keys.json"
         self.sc = pygame.display.set_mode(self.display)
         self.clock = pygame.time.Clock()
@@ -92,7 +93,6 @@ class Editor:
             pygame.draw.rect(self.sc, self.red, (self.map.hunter_edge_position, (self.size, self.size)))
 
     def draw_keys(self):
-        print(self.keys)
         if str(self.map_number) in self.keys.keys():
             for group in self.keys[str(self.map_number)]:
                 for key in group[:-1]:
@@ -147,7 +147,7 @@ class Editor:
                 elif position in self.map.floors:
                     self.map.floors.remove(position)
 
-            if self.action_index == 3:
+            if self.action_index == 3 and self.is_pressed and position in self.map.floors:
                 if position in self.new_keys:
                     self.new_keys.remove(position)
 
@@ -178,12 +178,16 @@ class Editor:
         if self.key[pygame.K_EQUALS]:
             self.put_keys()
 
+        if self.is_pressed:
+            self.is_pressed = False
+
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.exit()
 
             if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                 self.is_clamped = True
+                self.is_pressed = True
 
             if event.type == pygame.MOUSEBUTTONUP and event.button == 1:
                 self.is_clamped = False

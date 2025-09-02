@@ -1,3 +1,0 @@
-walls: W S
-floors: . , -
-size: 70x70

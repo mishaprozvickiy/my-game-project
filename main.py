@@ -11,7 +11,6 @@ class Game:
     def __init__(self):
         self.display = self.width, self.height = 1920, 1080
         self.center = self.width // 2, self.height // 2
-        # TODO: getting asset names with code
         self.asset_names = "assets/floor.jpg", "assets/wall.jpg", "assets/dark_floor.jpg", \
                            "assets/dark_wall.jpg", "assets/player.png", "assets/hunter.png", "assets/key.png", \
                            "assets/energy_bar.png"
@@ -30,18 +29,15 @@ class Game:
         self.random_index = randint(1, 3)
         self.map = Map(f"maps/map{self.random_index}.txt", self.size)
         self.visible_blocks = set()
+        self.collected_keys = 0
+        self.max_key_quantity = 0
         self.keys = self.get_keys()
         self.key = None
         self.mouse = pygame.mouse
-        self.collected_keys = 0
-        self.max_key_quantity = 50
         self.FPS = 60
         self.black = 0, 0, 0
         self.red = 255, 0, 0
         self.green = 0, 255, 0
-        self.dark_grey = 90, 90, 90
-        self.grey = 128, 128, 128
-        self.dark_white = 220, 220, 220
         self.white = 255, 255, 255
         self.sc = pygame.display.set_mode(self.display)
         self.clock = pygame.time.Clock()
@@ -121,12 +117,13 @@ class Game:
                 self.visible_blocks.add(bias_ray_position)
 
     def get_keys(self):
-        with open(f"keys/keys1.json", "r") as file:
-            groups = json.load(file)
+        with open(f"keys/keys.json", "r") as file:
+            groups = json.load(file)[str(self.random_index)]
 
         keys = []
 
         for group in groups:
+            self.max_key_quantity += group[-1]
             keys += self.get_random_keys(group)
 
         return set(keys)
