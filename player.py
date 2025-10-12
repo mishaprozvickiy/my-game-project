@@ -3,13 +3,14 @@ from math_functions import *
 
 
 class Player:
-    def __init__(self, walls, block_size, position):
+    def __init__(self, walls, block_size, position, cheats):
+        self.cheats = cheats
         self.position = self.x, self.y = position
         self.walls = walls
         self.block_size = block_size
         self.max_energy = 1500
         self.energy = self.max_energy
-        self.normal_speed = 3
+        self.normal_speed = 3 if not cheats else 10
         self.doubled_speed = self.normal_speed * 2
         self.speed = self.normal_speed
         self.angle = 0
@@ -17,6 +18,10 @@ class Player:
         self.functions = self.check_up, self.check_left, self.check_down, self.check_right
         self.flags = None
         self.is_moving = False
+        self.visible_blocks = set()
+
+    def set_visible_blocks(self, ray_casting, map_):
+        self.visible_blocks = ray_casting.get_visible_blocks(self, map_)
 
     def reset_flags(self):
         self.flags = [1] * 4
@@ -157,7 +162,7 @@ class Player:
             self.energy += 1
 
     def decrease_energy(self):
-        if self.energy >= 5:
+        if self.energy >= 5 and not self.cheats:
             self.energy -= 5
 
     def get_position(self):

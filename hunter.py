@@ -6,7 +6,7 @@ import networkx
 
 class Hunter:
     def __init__(self, class_map, block_size):
-        self.position = self.x, self.y = class_map.hunter_position  # 4200, 4200
+        self.position = self.x, self.y = class_map.hunter_position
         self.map = class_map
         self.block_size = block_size
         self.half_block_size = block_size // 2
@@ -74,10 +74,10 @@ class Hunter:
                 length_to_ray = get_length(self.x - ray_position[0], self.y - ray_position[1])
 
                 if edge_position in self.map.walls or length_to_ray >= self.max_distance:
-                    return
+                    return  # TODO: return -> counter += 1, if counter == 2: return
 
                 if length_to_player <= length_to_ray or edge_position == self.get_edge_position(player_position):
-                    break
+                    break  # TODO: break -> function for hunt on player (100% starting hunt there)
 
                 if cos(angle) > 0:
                     x1 = ray_position[0] // self.block_size * self.block_size + self.block_size - ray_position[0]

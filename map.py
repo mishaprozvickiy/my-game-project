@@ -2,8 +2,9 @@ import networkx
 
 
 class Map:
-    def __init__(self, map_file, block_size):
-        self.block_size = block_size
+    def __init__(self, map_file):
+        self.block_size = 70
+        self.half_block_size = self.block_size // 2
         self.player_position = None
         self.hunter_position = None
         self.player_edge_position = None
@@ -60,3 +61,6 @@ class Map:
                         field_graph.add_edge(position, neighbour, weight=weight)
 
         return width, height, walls, floors, field_graph
+
+    def get_block_edge_position(self, position):
+        return position[0] // self.block_size * self.block_size, position[1] // self.block_size * self.block_size
