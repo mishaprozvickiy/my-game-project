@@ -1,8 +1,6 @@
 import pygame
 from game import Game
 
-# TODO: in all project remove all methods, that returns attributes, because encapsulation not breaking
-
 
 if __name__ == "__main__":
     pygame.init()

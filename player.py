@@ -164,27 +164,3 @@ class Player:
     def decrease_energy(self):
         if self.energy >= 5 and not self.cheats:
             self.energy -= 5
-
-    def get_position(self):
-        return self.position
-
-    def get_x(self):
-        return self.x
-
-    def get_y(self):
-        return self.y
-
-    def get_angle(self):
-        return self.angle
-
-    def get_energy(self):
-        return self.energy
-
-    def get_max_energy(self):
-        return self.max_energy
-
-    def get_speed(self):
-        return self.speed
-
-    def get_radius(self):
-        return self.radius

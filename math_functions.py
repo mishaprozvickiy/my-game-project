@@ -1,5 +1,6 @@
 import math
 
+# TODO: rename math_function.py -> functions.py, create class Functions and add more functions from other files .py
 radian = 57.2958
 
 def cos(angle):

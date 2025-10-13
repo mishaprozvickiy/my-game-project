@@ -154,27 +154,3 @@ class Hunter:
 
         return self.position[0] // self.block_size * self.block_size, \
             self.position[1] // self.block_size * self.block_size
-
-    def get_position(self):
-        return self.position
-
-    def get_x(self):
-        return self.x
-
-    def get_y(self):
-        return self.y
-
-    def get_radius(self):
-        return self.radius
-
-    def get_angle(self):
-        return self.angle
-
-    def get_shortcut_path(self):
-        return self.shortcut_path
-
-    def get_start_hunt_flag(self):
-        return self.start_hunt_flag
-
-    def get_end_hunt_flag(self):
-        return self.end_hunt_flag
